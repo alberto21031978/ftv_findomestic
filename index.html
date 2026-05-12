@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulatore AGN Energia 2026 - Strategia Impatto Zero</title>
+    <style>
+        :root {
+            --primary: #deff9a; /* Verde AGN */
+            --secondary: #1a1a1a;
+            --text: #f5f5f5;
+            --accent: #66bb6a;
+            --bg: #000000;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background-color: var(--secondary);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid #333;
+        }
+        h1 { color: var(--primary); text-align: center; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #aaa; margin-bottom: 30px; font-size: 0.9em; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .input-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; color: #daffde; }
+        select, input {
+            width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #444;
+            background-color: #111; color: white; font-size: 1em;
+        }
+        .result-card {
+            background-color: #111; padding: 25px; border-radius: 15px;
+            border-left: 5px solid var(--primary); position: sticky; top: 20px;
+        }
+        .metric { margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #222; }
+        .metric-label { font-size: 0.85em; color: #aaa; }
+        .metric-value { font-size: 1.3em; font-weight: bold; }
+        .highlight { color: var(--primary); }
+        .saving-box {
+            background-color: rgba(222, 255, 154, 0.1); padding: 15px;
+            border-radius: 10px; text-align: center; margin-top: 20px;
+        }
+        .cta-button {
+            display: block; width: 100%; padding: 15px; background-color: var(--primary);
+            color: black; text-align: center; font-weight: bold; border-radius: 30px;
+            margin-top: 30px; border: none; cursor: pointer; font-size: 1.1em;
+        }
+        optgroup { background-color: #222; color: var(--primary); }
+        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Simulatore Impatto Zero <span>AGN</span></h1>
+        <p class="subtitle">Listino Ufficiale 2026 integrato con tabelle Findomestic</p>
+        
+        <div class="grid">
+            <div class="inputs">
+                <div class="input-group">
+                    <label for="bolletta">Bolletta Mensile Attuale (€)</label>
+                    <input type="number" id="bolletta" value="120" oninput="calculate()">
+                </div>
+                
+                <div class="input-group">
+                    <label for="impianto">Seleziona Configurazione da Listino</label>
+                    <select id="impianto" onchange="updateRata()">
+                        <optgroup label="Semplice Easy (Base)">
+                            <option value="4500|52.20">3 kWp - €4.500</option>
+                            <option value="5800|67.30">4,5 kWp - €5.800</option>
+                            <option value="7500|86.90">6 kWp - €7.500</option>
+                        </optgroup>
+                        <optgroup label="Sempre Easy (Con Accumulo Sineng)">
+                            <option value="6900|80.00">3 kWp + 5.3 kWh - €6.900</option>
+                            <option value="7900|86.90" selected>4,5 kWp + 5.3 kWh - €7.900</option>
+                            <option value="8900|103.20">6 kWp + 5.3 kWh - €8.900</option>
+                            <option value="9900|114.70">6 kWp + 10.6 kWh - €9.900</option>
+                        </optgroup>
+                        <optgroup label="Sempre (Accumulo Weco)">
+                            <option value="8400|97.40">3 kWp + 5 kWh - €8.400</option>
+                            <option value="9300|107.80">4,5 kWp + 5 kWh - €9.300</option>
+                            <option value="11500|133.30">6 kWp + 5 kWh - €11.500</option>
+                        </optgroup>
+                        <optgroup label="Ottima (SolarEdge)">
+                            <option value="5900|68.40">3 kWp - €5.900</option>
+                            <option value="7900|86.90">4,5 kWp - €7.900</option>
+                            <option value="9900|114.70">6 kWp - €9.900</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="rata_input">Rata Findomestic Mensile (€) [Libera]</label>
+                    <input type="number" id="rata_input" value="86.90" step="0.01" oninput="calculate()">
+                </div>
+
+                <div class="input-group">
+                    <label>Stima Autonomia Impianto (%)</label>
+                    <input type="range" id="autonomia" min="30" max="95" value="85" oninput="calculate()">
+                    <span id="autonomia-val" style="color:var(--primary); font-weight:bold;">85%</span>
+                </div>
+            </div>
+
+            <div class="results">
+                <div class="result-card">
+                    <div class="metric">
+                        <div class="metric-label">Rata Finanziamento</div>
+                        <div class="metric-value" id="rata-display">€ 86,90</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Nuova Bolletta Residua</div>
+                        <div class="metric-value" id="bolletta-res">€ 18,00</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Recupero Fiscale Mensile (50%)</div>
+                        <div class="metric-value highlight" id="detrazione-val">€ 32,92</div>
+                    </div>
+                    
+                    <div class="saving-box">
+                        <div class="metric-label" style="color:white">Bilancio Mensile Finale</div>
+                        <div class="metric-value" id="bilancio-val" style="color:#deff9a">+ € 48,02</div>
+                        <small id="status-text" style="display:block; margin-top:5px; color:#aaa;">L'impianto si paga da solo!</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="cta-button" onclick="alert('Pratica inviata ai tecnici AGN!')">AVVIA PRATICA IMPATTO ZERO</button>
+    </div>
+
+    <script>
+        function updateRata() {
+            const data = document.getElementById('impianto').value.split('|');
+            document.getElementById('rata_input').value = data[1];
+            // Se il kit ha accumulo (prezzo > 6000), suggerisci 85% autonomia, altrimenti 40%
+            document.getElementById('autonomia').value = (parseFloat(data[0]) > 6500) ? 85 : 40;
+            calculate();
+        }
+
+        function calculate() {
+            const bolletta = parseFloat(document.getElementById('bolletta').value) || 0;
+            const data = document.getElementById('impianto').value.split('|');
+            const prezzo = parseFloat(data[0]);
+            const rata = parseFloat(document.getElementById('rata_input').value) || 0;
+            const autonomia = parseFloat(document.getElementById('autonomia').value) / 100;
+            
+            document.getElementById('autonomia-val').innerText = (autonomia * 100).toFixed(0) + '%';
+
+            const nuovaBolletta = bolletta * (1 - autonomia);
+            const detrazioneMensile = (prezzo * 0.5) / 120;
+            const bilancio = bolletta - (rata + nuovaBolletta) + detrazioneMensile;
+
+            document.getElementById('rata-display').innerText = '€ ' + rata.toFixed(2);
+            document.getElementById('bolletta-res').innerText = '€ ' + nuovaBolletta.toFixed(2);
+            document.getElementById('detrazione-val').innerText = '€ ' + detrazioneMensile.toFixed(2);
+            
+            const bEl = document.getElementById('bilancio-val');
+            bEl.innerText = (bilancio >= 0 ? '+ € ' : '- € ') + Math.abs(bilancio).toFixed(2);
+            bEl.style.color = bilancio >= 0 ? '#deff9a' : '#ff6b6b';
+            document.getElementById('status-text').innerText = bilancio >= 0 ? "Risparmio netto positivo!" : "Piccolo investimento per l'indipendenza.";
+        }
+        calculate();
+    </script>
+</body>
+</html>
